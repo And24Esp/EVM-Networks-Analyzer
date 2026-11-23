@@ -1,0 +1,9 @@
+{
+  "name": "evm-networks-analyzer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:alchemy": "node --env-file=.env scripts/check-alchemy.mjs",
+    "report:networks": "node --env-file=.env scripts/report-networks.mjs"
+  }
+}
