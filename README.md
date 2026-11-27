@@ -1,35 +1,24 @@
-# EVM Networks Analyzer
+﻿# Chain Pulse — EVM Network Analyzer
 
-## Product direction
+Chain Pulse is a read-only multichain observatory for comparing chain activity, blockspace use, and fee signals. It treats networks—not individual wallets—as the primary objects of analysis. Selected-token monitoring is a follow-up feature; the current dashboard favors transparent, contextual signals over a single “chain health” score.
 
-**Chain Pulse** is the proposed first product: a read-only multichain observatory for comparing chain activity, blockspace use, fees, and selected token activity. It treats chains and tokens—not individual wallets—as the primary objects of analysis.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the architecture, metric definitions, scope, and implementation details.
 
-The product hypothesis is that developers and Web3 learners need a clear way to compare how different network designs behave over time, while seeing the limits and context behind each metric. The goal is descriptive insight, not a single opaque “chain health” score.
+## Run the application
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the business scope, proposed system design, metrics, data flow, and delivery phases.
+Requirements: Node.js 22.13 or newer (the server uses Node's built-in SQLite module).
 
-## Proposed first-version scope
+1. Copy `.env.example` to `.env`.
+2. Set `ALCHEMY_API_KEY` to your app key locally; do not share or commit it.
+3. Ensure every slug in `CHAIN_PULSE_NETWORKS` is also in `ALCHEMY_NETWORKS` and accessible in your Alchemy app.
+4. Install dependencies with `npm.cmd install` on Windows (`npm install` elsewhere).
+5. Start the React UI and API server with `npm.cmd run dev`; open the Vite URL printed in the terminal (normally `http://127.0.0.1:5173`).
 
-### In scope
+The API server is bound to loopback and keeps the Alchemy key server-side. In development, Vite proxies `/api` requests to it. For a production build, run `npm.cmd run build` followed by `npm.cmd start`; the server serves the bundled UI at `http://127.0.0.1:3001` by default.
 
-- Compare a curated, configurable set of Alchemy networks.
-- Show chain identity and data freshness, recent block cadence, transactions per block, approximate throughput, gas utilization, and base-fee trends where supported.
-- Track transfer activity for explicitly configured ERC-20 contracts; optionally show native-asset context when verified metadata is available.
-- Present per-chain metrics and comparisons with definitions, observation windows, and caveats.
-- Use read-only RPC/API access and report per-network failures and unsupported metrics explicitly.
+## Network cohort
 
-### Out of scope for the first version
-
-- Wallet/address portfolio exploration, transaction signing, or transaction submission.
-- A universal chain-health score, security/decentralization assessment, or claims about validator quality.
-- USD token valuations until token identity, price source, coverage, and freshness are deliberately selected.
-- Native decentralized-storage analysis (for example Arweave or Filecoin), non-EVM RPC analysis, or direct measurement of data availability, oracle quality, bridge security, decentralized compute, DePIN, or privacy systems.
-
-These are adjacent parts of Web3, but they require different APIs and measurement models. A protocol may still run on one of the selected chains; that does not make its off-chain service behavior visible through ordinary EVM RPC.
-
-## Candidate comparison networks
-
-The proposed cohort combines architectural variety with the extra independent-L1 comparisons discussed during planning. These are working labels, not mutually exclusive or permanent classifications; verify current architecture and Alchemy method coverage before treating each label or metric as authoritative.
+By default, Chain Pulse monitors the cohort below. Set `CHAIN_PULSE_NETWORKS` to a comma-separated subset to reduce API usage or stage rollout. Network roles are working labels, can overlap, and should not be read as a definitive taxonomy.
 
 | Alchemy slug | Working comparison role |
 | --- | --- |
@@ -40,34 +29,36 @@ The proposed cohort combines architectural variety with the extra independent-L1
 | `avax-mainnet` | Avalanche C-Chain L1 comparison |
 | `arc-mainnet` | Stablecoin-focused L1 comparison |
 | `ronin-mainnet` | Application-focused network example |
-| `astar-mainnet` | Shared-security / parachain example to verify |
-| `citrea-mainnet` | EVM rollup with a different settlement-layer focus; overlaps the ZK-rollup category |
+| `astar-mainnet` | Shared-security/parachain example to verify |
+| `citrea-mainnet` | Bitcoin-settlement rollup example; overlaps the ZK-rollup category |
 
-This is a research shortlist, not a requirement to enable every network in the first deployment. Start with a smaller set, validate each required RPC method, then expand. `arc-testnet` and any other testnet should be explicitly identified as test environments rather than mixed silently into mainnet comparisons.
+## MVP behavior and scope
 
-## Current repository status
+The dashboard shows network identity, collection status/freshness, latest observed block, approximate transactions per second, median block interval, average transactions per block, gas utilization, and base fee when the network reports it. Select a network card to inspect its activity chart and windowed metrics; choose a 1-, 6-, or 24-hour observation window. Observations are persisted locally in SQLite and polled from Alchemy using read-only JSON-RPC.
 
-This repository currently contains Alchemy connectivity and network-snapshot scripts. The React UI, application server, persistence layer, and Chain Pulse metrics dashboard described in the architecture are **proposed work and have not yet been implemented**.
+**Included:** configurable Alchemy network cohort, bounded recent-block collection, rolling chain-level metrics, SQLite persistence, React dashboard, explicit per-network errors/coverage warnings, and server-side API key handling.
 
-## Configure Alchemy access
+**Not included yet:** ERC-20 monitoring, native-token metadata, USD valuations, receipt-based transaction-success rates, full historical indexing, wallet/address analytics, transaction signing/submission, a composite health score, or conclusions about consensus/security. Decentralized storage (Arweave/Filecoin), non-EVM chains, data availability, oracles, bridges, compute, DePIN, and privacy systems need separate integrations and metrics.
 
-1. Copy `.env.example` to `.env`.
-2. Set `ALCHEMY_API_KEY` to the key for your Alchemy app.
-3. Set `ALCHEMY_NETWORKS` to a comma-separated list of exact Alchemy slugs, for example `eth-mainnet,arb-mainnet,base-mainnet`.
-4. Run `npm.cmd run check:alchemy` on Windows (or `npm run check:alchemy` elsewhere) to check `eth_chainId` and `eth_blockNumber` for each configured endpoint.
-5. Run `npm.cmd run report:networks -- --append` to collect the current block snapshot and append it to `findings.md`.
+Metric caveats and data-flow design are documented in [ARCHITECTURE.md](./ARCHITECTURE.md). In particular, TPS is approximate, block timestamp cadence is not finality, base fee may be unavailable, and missing/failed data is not treated as zero.
 
-The snapshot script currently records chain ID, latest block, timestamp, transaction count, gas utilization, and base fee when available. It does not yet calculate rolling windows, persistent time series, ERC-20 trends, or the proposed dashboard metrics.
+## Configuration
 
-Keep `.env` private; it is excluded from Git. Do not paste the API key into chat or add it to tracked files. The key appears in the Alchemy endpoint URL at request time, so avoid logging or sharing raw URLs.
+- `ALCHEMY_API_KEY` — required; stays on the server.
+- `ALCHEMY_NETWORKS` — networks available to this app; selected Chain Pulse slugs must be included.
+- `CHAIN_PULSE_NETWORKS` — optional subset of the curated network cohort; defaults to all nine above.
+- `POLL_INTERVAL_MS` — collection interval, default `60000` (minimum `15000`).
+- `INITIAL_BLOCKS` — bootstrap recent block count, default `24`.
+- `MAX_BLOCKS_PER_POLL` — maximum block range fetched per network per poll, default `200`.
+- `API_PORT` — local API/server port, default `3001`.
+- `DATA_DIR` — optional SQLite directory, default `data`.
 
-The existing scripts use Node.js built-in `fetch` and `--env-file` support (Node.js 20.6 or newer); no third-party packages are currently required.
+Database files and `.env` are excluded from Git. The app does not log the API key or include it in browser code. Restrict the key in Alchemy's dashboard where possible.
 
-## Analysis practices
+## Existing utility scripts
 
-- Use read-only calls for analysis.
-- Distinguish RPC observations from interpretation; record the network, method, observation time, and window.
-- Do not compare raw block height across chains as a measure of activity.
-- Treat recent blocks and timestamps as potentially reorgable or delayed; expose data freshness and missing data.
-- Do not infer native token, consensus, or finality properties from a slug or chain ID alone.
-- Record confirmed findings in [findings.md](./findings.md), without secrets.
+- `npm.cmd run check:alchemy` checks `eth_chainId` and `eth_blockNumber` for every slug in `ALCHEMY_NETWORKS`.
+- `npm.cmd run report:networks -- --append` creates a one-time latest-block snapshot in `findings.md`.
+- `npm.cmd run typecheck`, `npm.cmd test`, and `npm.cmd run build` validate the app.
+
+Use [findings.md](./findings.md) for dated research notes. Do not record secrets there.

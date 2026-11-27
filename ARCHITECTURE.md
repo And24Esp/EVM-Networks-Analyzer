@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-Chain Pulse is a proposed read-only multichain observatory. It compares observable network operation and selected token activity across a curated set of Alchemy-connected networks. Its focus is the chain and its blockspace—not a wallet owner's portfolio.
+Chain Pulse is a read-only multichain observatory. The implemented first version compares observable network operation across a curated set of Alchemy-connected networks. Its focus is the chain and its blockspace—not a wallet owner's portfolio; selected-token analysis remains a follow-up phase.
 
 ### Product hypothesis
 
@@ -30,9 +30,8 @@ Developers and Web3 learners need a transparent way to compare how networks beha
 - An application server that calls Alchemy and keeps the API key out of the browser bundle.
 - Standard JSON-RPC network identification, latest-block retrieval, and transaction/block data.
 - Rolling chain-level metrics where sufficient recent data is available.
-- Optional monitoring for explicitly configured ERC-20 contracts using logs and metadata.
 - Network-specific support status, freshness, and error reporting.
-- A small persistent store for collected observations and reproducible time-series views.
+- SQLite persistence for collected block observations and network status.
 
 ### Explicitly out of scope
 
@@ -82,7 +81,7 @@ The cohort below is a provisional research set based on the planning discussion.
                                 v                    v
                     +-------------------+   +--------------------+
                     | Alchemy endpoints |   | Local SQL database |
-                    | per configured    |   | snapshots/metadata |
+                    | per configured    |   | blocks/status      |
                     | network           |   +--------------------+
                     +-------------------+
 
@@ -92,25 +91,25 @@ The cohort below is a provisional research set based on the planning discussion.
 
 ### Components
 
-- **React + TypeScript UI:** Renders overview, per-network detail, selected-token detail, comparisons, timestamps, coverage, and errors. It does not call Alchemy directly.
+- **React + TypeScript UI:** Renders the network overview, selected-network activity chart, windowed metrics, timestamps, coverage, and errors. It does not call Alchemy directly.
 - **Node.js API/backend-for-frontend:** Owns the Alchemy key, serves normalized data, schedules bounded collection, applies per-network timeouts/concurrency limits, and isolates provider-specific request details.
-- **Network registry:** Configuration for slug, expected chain ID, environment, verified descriptive metadata, and per-method capability status. Descriptive fields must be sourced and reviewed; never infer them from the slug.
+- **Network registry:** Configuration for slug, expected chain ID, environment, and working comparison role. These roles are provisional labels and should be verified before interpretation.
 - **RPC adapter:** Small interface for read-only JSON-RPC operations and normalized error handling. It should not disguise unsupported methods or RPC errors as zero values.
-- **Metric calculator:** Pure calculations over stored blocks, receipts, and logs with explicit units and observation windows.
-- **Persistence:** SQLite is a suitable local MVP option for network metadata, collection runs, block observations, and token observations. Keep the repository interface narrow so storage can change if deployment needs it.
-- **Collector:** Fetches only required block ranges; bounds concurrency and request volume; records collection time and per-chain outcomes. Initial collection can be periodic, with the interval configurable.
+- **Metric calculator:** Pure calculations over stored block observations with explicit units and observation windows.
+- **Persistence:** The server uses Node's built-in `node:sqlite` module and stores block observations and network status in `data/chain-pulse.sqlite` by default.
+- **Collector:** Polls the configured network cohort on a configurable cadence, checks chain IDs, backfills a bounded block range, overlaps recent blocks to detect shallow reorgs, and records per-network outcomes.
 
 ## 5. Data and collection flow
 
-1. Load and validate the network registry and server-side Alchemy configuration.
+1. Load and validate the network registry, selected cohort, and server-side Alchemy configuration.
 2. Query `eth_chainId` to verify endpoint identity against configured metadata.
-3. Collect latest block data with `eth_getBlockByNumber`; use a bounded range of recent blocks for rolling metrics rather than relying on one latest block.
-4. Where an explicitly supported metric requires it, collect transaction receipts or ERC-20 logs in bounded batches.
-5. Validate and normalize numeric values, timestamps, optional fields, and errors.
-6. Persist raw observations needed for reproducibility plus calculated summaries and collection timestamps.
-7. Serve the UI with values, metric definitions, window boundaries, data age, and per-metric/per-network status.
+3. Collect latest block data with `eth_getBlockByNumber`; bootstrap a bounded recent block range and subsequently fetch new blocks, with a small overlap for reorg detection.
+4. Validate and normalize numeric values, timestamps, optional fields, and errors.
+5. Persist block number/hash, timestamp, transaction count, gas used/limit, optional base fee, observation time, and successful network status atomically per network.
+6. Calculate windowed summaries from persisted observations.
+7. Serve the UI with values, metric definitions, selected window, data age, and per-network status.
 
-Use the chain's observed block number and hash as provenance. Recent observations may be reorganized; do not label them final unless finality is established using a chain-appropriate method. Finality rules are chain-specific and are not part of the generic MVP.
+Use the chain's observed block number and hash as provenance. Recent observations may be reorganized; the collector re-fetches a small recent overlap and commits each network's fetched batch atomically. Do not label them final unless finality is established using a chain-appropriate method. Finality rules are chain-specific and are not part of the generic MVP.
 
 ## 6. MVP metrics
 
@@ -118,14 +117,12 @@ Each metric should show its unit, aggregation window, number of observations, an
 
 | Metric | Proposed calculation | Interpretation / limitation |
 | --- | --- | --- |
-| Block interval | Difference between adjacent block timestamps; report median and range/percentiles over a window. | A timestamp-based interval is not a direct measure of finality or user-perceived latency. |
+| Block interval | Mean and median timestamp differences between adjacent observed block numbers in the window. | A timestamp-based interval is not a direct measure of finality or user-perceived latency; gaps are excluded. |
 | Transactions per block | Count transactions in each observed block; summarize over the window. | Empty blocks are valid observations, not missing data. |
-| Approximate throughput | Total transactions divided by elapsed timestamp span across a multi-block window. | Label as approximate; block timestamps, batching, and rollup semantics vary. |
-| Gas utilization | `gasUsed / gasLimit` per block; summarize over a window. | Gas units and block-limit policy differ; compare trends within a chain more readily than absolute values across chains. |
-| Base-fee trend | Record `baseFeePerGas` where present and supported. | It may be absent or have chain-specific semantics; do not substitute `eth_gasPrice` and call it base fee. |
-| Transaction success rate (later MVP increment) | Successful receipts divided by receipts sampled/collected for the stated block range. | Must disclose sampling and receipt coverage; collecting every receipt may be expensive. |
-| Configured ERC-20 activity (later MVP increment) | Count `Transfer` logs and optionally sum transferred units after verified decimals are applied. | Only covers configured contracts and queried ranges; transfers are not equal to economic volume or unique users. |
-| Data freshness | Time since the observation was collected and age of the latest block timestamp. | A stale endpoint can be provider lag, chain behavior, or collection failure; show evidence, not an automatic diagnosis. |
+| Approximate throughput | Total transactions divided by elapsed timestamp span when the observed range has no missing block numbers. | Label as approximate; with block gaps, the dashboard withholds the value. Batching and rollup semantics vary. |
+| Gas utilization | `sum(gasUsed) / sum(gasLimit)` across observed blocks in the window. | Gas units and block-limit policy differ; compare trends within a chain more readily than absolute values across chains. |
+| Latest base fee | Record the latest `baseFeePerGas` where present. | It may be absent or have chain-specific semantics; do not substitute `eth_gasPrice` and call it base fee. |
+| Data freshness | Time since the most recent successful collection and age of the latest block timestamp. | A stale endpoint can be provider lag, chain behavior, or collection failure; show evidence, not an automatic diagnosis. |
 
 ### Metric interpretation
 
@@ -137,7 +134,7 @@ Each metric should show its unit, aggregation window, number of observations, an
 
 ## 7. Token model
 
-The token feature is an opt-in monitor, not a token discovery or portfolio system.
+Token monitoring is not implemented in the first version. It is a possible opt-in follow-up, not a token discovery or portfolio system.
 
 - A token record is identified by `(network slug, contract address)`; symbol alone is not unique.
 - Read metadata only when the network/method supports it; validate symbol, name, and decimals as untrusted contract responses.
@@ -148,21 +145,18 @@ The token feature is an opt-in monitor, not a token discovery or portfolio syste
 
 ## 8. API and UI shape
 
-Illustrative server endpoints:
+Implemented server endpoints:
 
-- `GET /api/networks` — configured networks, expected identity, capabilities, and status.
-- `GET /api/networks/:slug/summary?window=...` — latest observation and rolling chain metrics.
-- `GET /api/compare?networks=...&window=...` — normalized summaries for selected networks.
-- `GET /api/networks/:slug/tokens/:address/activity?fromBlock=...&toBlock=...` — configured ERC-20 observations.
+- `GET /api/health` — API process status and configured network count.
+- `GET /api/overview?windowHours=1|6|24` — normalized metrics, chart samples, and per-network status for the configured cohort.
 
-The API should validate slugs, block-window bounds, and addresses; cap request sizes; and return per-network results rather than failing the entire comparison when one chain errors.
+The API validates the requested window and returns per-network results rather than failing the entire overview when one chain errors.
 
 UI views:
 
-1. **Overview:** Network cards, collection freshness, coverage, and small trend summaries.
-2. **Compare:** Select networks and a shared time window; present metric definitions alongside charts/tables.
-3. **Network detail:** Block cadence, transactions, gas usage, fees, and collection/data quality.
-4. **Token detail:** Only selected contracts, per-chain transfer activity, and metadata provenance.
+1. **Overview:** Network cards, collection freshness, coverage, and recent metrics.
+2. **Selected network:** Transaction-per-block trend, block cadence, utilization, fee data, and collection status.
+3. **Window controls:** 1-, 6-, and 24-hour observation windows.
 
 ## 9. Reliability, security, and privacy
 
@@ -179,17 +173,17 @@ UI views:
 
 ### Phase 0 — Validate data coverage
 
-- Choose a small pilot cohort (recommended: Ethereum, Arbitrum, Polygon, Avalanche, and Arc; add a ZK-rollup comparison after checking method support).
+- The server verifies each returned chain ID against the configured cohort.
 - Verify `eth_chainId`, latest-block retrieval, optional base-fee fields, and bounded block-range behavior.
-- Document which metrics are supported per network and test expected network identity.
+- Review collection results per network before interpreting them.
 
 ### Phase 1 — Chain overview
 
-- Build the read-only backend, network registry, bounded collector, local persistence, and React overview.
-- Show block interval, transaction counts, gas utilization, optional base-fee trend, freshness, and errors with definitions.
-- Compare at least three pilot networks over a fixed window without calculating a composite score.
+- Implemented: read-only backend, curated network registry, bounded collector, local SQLite persistence, and React dashboard.
+- Implemented: block interval, transaction counts, approximate throughput, gas utilization, optional base fee, freshness, and per-network errors.
+- Validate the nine-network cohort's live response and coverage before using the dashboard for comparative conclusions.
 
-### Phase 2 — Token activity
+### Phase 2 — Token activity (not implemented)
 
 - Add a curated list of ERC-20 contracts and bounded transfer-log collection.
 - Verify decimals/metadata and show contract-specific coverage.
@@ -197,19 +191,21 @@ UI views:
 
 ### MVP acceptance criteria
 
-- The application displays correct chain IDs and distinguishes network mismatch from request failure.
-- Every displayed metric includes network, units, window, observation time, and coverage/status.
-- Missing, unsupported, stale, and zero values are distinguishable.
+- The application displays configured chain IDs, detects mismatches, and surfaces per-network request errors.
+- Displayed metrics include the chain, units, selected window, and sample count or observation timestamp.
+- Missing, stale, failed, and genuine zero values are distinguishable.
 - One network's failure does not hide successful results from others.
-- Results are reproducible from persisted observations and documented calculations.
+- Observed blocks and network status persist in SQLite across restarts.
 - No transaction submission, wallet address collection, or browser-exposed Alchemy key is present.
 
-## 11. Current implementation boundary
+## 11. Implemented boundary
 
-The repository currently provides:
+The first version currently provides:
 
-- `.env`-based Alchemy configuration.
-- `npm run check:alchemy` for `eth_chainId` and `eth_blockNumber`.
-- `npm run report:networks -- --append` for a one-time latest-block snapshot appended to `findings.md`.
+- A React + TypeScript dashboard and a same-origin Express API.
+- A server-side Alchemy JSON-RPC collector for the curated nine-network cohort.
+- SQLite-backed block observations and per-network collection status.
+- Rolling chain metrics, collection warnings, and 1-, 6-, and 24-hour windows.
+- Existing connectivity and one-time snapshot utility scripts.
 
-It does **not** yet contain the React application, backend service, scheduler, database, rolling metric calculations, token monitor, or the proposed API. Those should be implemented as separate follow-up work after the coverage-validation phase.
+It does **not** yet include ERC-20 transfer monitoring, native-token metadata, USD valuations, receipt-based transaction-success rates, full historical indexing, manual network selection, or domain-specific integrations. Recent blocks are re-fetched with a shallow overlap; this is not a chain-specific finality or deep-reorg guarantee.

@@ -2,8 +2,34 @@
   "name": "evm-networks-analyzer",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "check:alchemy": "node --env-file=.env scripts/check-alchemy.mjs",
-    "report:networks": "node --env-file=.env scripts/report-networks.mjs"
+    "report:networks": "node --env-file=.env scripts/report-networks.mjs",
+    "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "node --env-file=.env --import tsx src/server/index.ts",
+    "dev:client": "vite --host 127.0.0.1",
+    "build": "npm run typecheck && vite build && tsc -p tsconfig.server.build.json",
+    "start": "node --env-file=.env dist/server/index.js",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.server.build.json --noEmit",
+    "test": "tsx --test src/server/metrics.test.ts src/server/database.test.ts src/server/collector.test.ts"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.30",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "concurrently": "^9.2.0",
+    "tsx": "^4.20.3",
+    "typescript": "^5.9.2",
+    "vite": "^6.3.5"
   }
 }
