@@ -31,11 +31,11 @@ By default, Chain Pulse monitors the 12-network cohort below. Set `CHAIN_PULSE_N
 | `base-mainnet` | Base | Layer 2 | High-activity Ethereum L2 |
 | `zksync-mainnet` | ZKsync | Layer 2 | ZK rollup |
 | `robinhood-mainnet` | Robinhood Chain | Layer 2 | Finance-focused Arbitrum L2; Watchlist |
-| `ronin-mainnet` | Ronin | Applications | Gaming-focused EVM network |
-| `abstract-mainnet` | Abstract | Applications | Consumer-focused ZK rollup; technically an L2 |
-| `mythos-mainnet` | Mythos | Applications | Gaming-focused L1; Watchlist |
+| `ronin-mainnet` | Ronin | Consumer & gaming ecosystems | Gaming-focused EVM network |
+| `abstract-mainnet` | Abstract | Consumer & gaming ecosystems | Consumer-focused ZK rollup; technically an L2 |
+| `mythos-mainnet` | Mythos | Consumer & gaming ecosystems | Gaming-focused L1; Watchlist |
 
-The dashboard presents six Layer 1s, three Layer 2s, and three applications-focused networks. These comparison groups are not a strict taxonomy: Abstract is a ZK-rollup L2 grouped under Applications by use case. Watchlist marks Tempo, Robinhood Chain, and Mythos for closer observation; it does not assert low current traffic or guarantee future potential.
+The dashboard presents six Layer 1s, three Layer 2s, and three consumer & gaming ecosystem networks. These comparison groups are not a strict taxonomy: Abstract is a ZK-rollup L2 grouped here by use case. Watchlist marks Tempo, Robinhood Chain, and Mythos for closer observation; it does not assert low current traffic or guarantee future potential.
 
 ## MVP behavior and scope
 

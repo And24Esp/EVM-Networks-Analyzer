@@ -59,11 +59,11 @@ The cohort below balances established, high-activity networks with newer and app
 | `base-mainnet` | Layer 2 | High-activity Ethereum L2 | OP Stack L2; block RPC alone does not capture L1 data and settlement costs. |
 | `zksync-mainnet` | Layer 2 | ZK rollup | Do not infer proof latency or full rollup costs from block timestamps alone. |
 | `robinhood-mainnet` | Layer 2 | Finance-focused Arbitrum L2; Watchlist | An Arbitrum-based L2 focused on financial infrastructure and tokenized assets. |
-| `ronin-mainnet` | Applications | Gaming-focused EVM network | A use-case lens; it is not a separate consensus category. |
-| `abstract-mainnet` | Applications | Consumer-focused ZK rollup | Technically an L2; grouped under Applications by use-case focus. |
-| `mythos-mainnet` | Applications | Gaming-focused L1; Watchlist | Gaming-oriented activity should be interpreted in its ecosystem context. |
+| `ronin-mainnet` | Consumer & gaming ecosystems | Gaming-focused EVM network | A use-case lens; it is not a separate consensus category. |
+| `abstract-mainnet` | Consumer & gaming ecosystems | Consumer-focused ZK rollup | Technically an L2; grouped here by use-case focus. |
+| `mythos-mainnet` | Consumer & gaming ecosystems | Gaming-focused L1; Watchlist | Gaming-oriented activity should be interpreted in its ecosystem context. |
 
-The six Layer 1s, three Layer 2s, and three application-focused networks form balanced comparison groups, not exclusive technical taxonomies. Abstract is a ZK-rollup L2 but is placed under Applications by use case. “Watchlist” marks Tempo, Robinhood Chain, and Mythos for closer observation; it does not imply low current traffic or guarantee future potential. Testnets may be used for development, but must be labeled as test environments and excluded from production comparisons by default. Configuration should permit networks to be added or removed without changing metric calculation code.
+The six Layer 1s, three Layer 2s, and three consumer & gaming ecosystems form balanced comparison groups, not exclusive technical taxonomies. Abstract is a ZK-rollup L2 but is placed in this group by use case. “Watchlist” marks Tempo, Robinhood Chain, and Mythos for closer observation; it does not imply low current traffic or guarantee future potential. Testnets may be used for development, but must be labeled as test environments and excluded from production comparisons by default. Configuration should permit networks to be added or removed without changing metric calculation code.
 
 ## 4. Proposed system context
 

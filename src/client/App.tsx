@@ -7,7 +7,7 @@ const REFRESH_INTERVAL_MS = 30_000;
 const NETWORK_CATEGORIES = [
   { id: "layer1", title: "Layer 1", icon: "🏛️", slugs: ["eth-mainnet", "bnb-mainnet", "polygon-mainnet", "monad-mainnet", "arc-mainnet", "tempo-mainnet"], watchlistSlug: "tempo-mainnet" },
   { id: "layer2", title: "Layer 2", icon: "🔗", slugs: ["base-mainnet", "zksync-mainnet", "robinhood-mainnet"], watchlistSlug: "robinhood-mainnet" },
-  { id: "application", title: "Applications", icon: "🎮", slugs: ["ronin-mainnet", "abstract-mainnet", "mythos-mainnet"], watchlistSlug: "mythos-mainnet" },
+  { id: "application", title: "Consumer & gaming ecosystems", icon: "🎮", slugs: ["ronin-mainnet", "abstract-mainnet", "mythos-mainnet"], watchlistSlug: "mythos-mainnet" },
 ] as const;
 const GITHUB_PROFILE = "https://github.com/And24Esp";
 
@@ -30,11 +30,12 @@ function AboutNetworksPage() {
     <article className="info-page">
       <header className="info-intro">
         <span className="eyebrow">COHORT DESIGN / 12 NETWORKS</span>
-        <h1>About these networks</h1>
+        <h1>About the networks</h1>
         <p>
-          A balanced comparison set spanning six Layer 1s, three Layer 2s, and three application-oriented
-          networks. It is meant to surface different usage patterns, not rank chains; each network is
-          observed through standard, read-only RPC.
+          The following 6/3/3 balance gives the dashboard a broad Layer 1 baseline, a focused Layer 2 comparison, and
+          room for application-led networks that may behave differently from general-purpose chains.
+          Established ecosystems provide context for newer or more specialized ones. The goal is to
+          explore different patterns, not rank networks; all observations use standard, read-only RPC.
         </p>
       </header>
 
@@ -44,10 +45,13 @@ function AboutNetworksPage() {
           <span className="eyebrow">BASE-LAYER COMPARISONS</span>
           <h2>Layer 1</h2>
           <p>
-            Ethereum, BNB Smart Chain, and Polygon provide established reference points; Monad adds a
-            newer high-throughput design. Arc and Tempo broaden the group with payment-oriented L1s.
+            Six networks make this the broadest comparison group. Ethereum is the familiar reference;
+            BNB Smart Chain and Polygon add established, active EVM ecosystems, while Monad brings a
+            newer high-throughput design. Arc and Tempo add Layer 1s built around payment activity, so
+            their fee and usage patterns can be considered alongside general-purpose chains. Tempo is
+            on the Watchlist as a network to follow as that ecosystem develops.
           </p>
-          <ul><li>Ethereum</li><li>BNB Smart Chain</li><li>Polygon</li><li>Monad</li><li>Arc</li><li>Tempo</li></ul>
+          <ul><li>Ethereum</li><li>BNB Smart Chain</li><li>Polygon</li><li>Monad</li><li>Arc</li><li>Tempo (Watchlist)</li></ul>
         </div>
       </section>
 
@@ -57,10 +61,12 @@ function AboutNetworksPage() {
           <span className="eyebrow">ROLLUP DESIGNS</span>
           <h2>Layer 2</h2>
           <p>
-            Base uses the OP Stack, ZKsync is a ZK rollup, and Robinhood Chain is Arbitrum-based.
-            Block-level activity alone cannot describe settlement costs or the complete L2 pipeline.
+            Three networks keep the scaling comparison focused while representing different approaches:
+            Base uses the OP Stack, ZKsync is a ZK rollup, and Robinhood Chain is Arbitrum-based with a
+            finance-oriented focus. Robinhood Chain is on the Watchlist as a specialized ecosystem to
+            observe. Block-level activity alone cannot describe settlement costs or the full L2 pipeline.
           </p>
-          <ul><li>Base</li><li>ZKsync</li><li>Robinhood Chain</li></ul>
+          <ul><li>Base</li><li>ZKsync</li><li>Robinhood Chain (Watchlist)</li></ul>
         </div>
       </section>
 
@@ -68,21 +74,25 @@ function AboutNetworksPage() {
         <div className="rationale-index">03</div>
         <div className="rationale-content">
           <span className="eyebrow">USE-CASE LENS</span>
-          <h2>Applications</h2>
+          <h2>Consumer & gaming ecosystems</h2>
           <p>
-            Ronin and Mythos represent gaming ecosystems, while Abstract is consumer-focused. Abstract
-            is technically a ZK-rollup L2; it is grouped here by application focus, not by layer.
+            This group looks at networks shaped around particular audiences and use cases: Ronin and
+            Mythos are associated with gaming, while Abstract focuses on consumer applications. Mythos
+            is on the Watchlist as a gaming-oriented ecosystem to follow. Abstract is technically a
+            ZK-rollup L2; it sits here because this grouping is about application focus, not protocol layer.
           </p>
-          <ul><li>Ronin</li><li>Abstract</li><li>Mythos</li></ul>
+          <ul><li>Ronin</li><li>Abstract</li><li>Mythos (Watchlist)</li></ul>
         </div>
       </section>
 
       <p className="info-caveat">
-        These 6/3/3 groups are comparison lenses, not a strict taxonomy; Abstract is technically a
-        ZK-rollup L2, grouped under Applications for its use-case focus. “Watchlist” marks Tempo,
-        Robinhood Chain, and Mythos for closer observation. It does not assert low current traffic or
-        guarantee future potential; activity and maturity can change. Confirm current network
-        documentation before drawing conclusions.
+        These categories are working lenses for comparison, not exclusive technical taxonomies. Some
+        networks fit more than one: Abstract is a ZK-rollup L2, though it is grouped under Consumer & gaming
+        ecosystems here because of its use-case focus. Traffic, maturity, and architecture vary across the cohort
+        and can change over time, so read the categories as context rather than verdicts. “Watchlist”
+        identifies Tempo, Robinhood Chain, and Mythos for closer observation; it does not claim they
+        currently have low traffic or promise future potential. Confirm current network documentation
+        before drawing conclusions.
       </p>
       <GithubContact />
     </article>
@@ -133,7 +143,7 @@ function AboutMetricsPage() {
     <article className="info-page metrics-info-page">
       <header className="info-intro">
         <span className="eyebrow">MEASUREMENT NOTES / READ BEFORE COMPARING</span>
-        <h1>About these metrics</h1>
+        <h1>About the metrics</h1>
         <p>
           These are transparent, chain-level observations over a selected time window, not a composite
           health score. Each value should be read with its unit, sample coverage, and network context.
@@ -533,8 +543,8 @@ export function App() {
         <nav className="topbar-nav" aria-label="Main navigation">
           {([
             ["dashboard", "Dashboard"],
-            ["networks", "About these networks"],
-            ["metrics", "About these metrics"],
+            ["networks", "About the networks"],
+            ["metrics", "About the metrics"],
           ] as const).map(([view, label]) => (
             <button
               key={view}

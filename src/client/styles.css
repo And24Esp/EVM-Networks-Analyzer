@@ -51,6 +51,7 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-inline: 8px;
   border-bottom: 1px solid rgba(126, 145, 164, 0.15);
   background: rgba(10, 15, 21, 0.94);
   backdrop-filter: blur(16px);
@@ -1005,7 +1006,7 @@ h1 {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 8px 14px;
-    padding: 10px 0 0;
+    padding: 10px 8px 0;
   }
 
   .topbar-nav {
@@ -1039,7 +1040,7 @@ h1 {
 
   .topbar {
     min-height: 64px;
-    padding-top: 8px;
+    padding: 8px 8px 0;
   }
 
   .topbar-right {
