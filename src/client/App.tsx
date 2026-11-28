@@ -9,6 +9,162 @@ const NETWORK_CATEGORIES = [
   { id: "rollup", title: "Rollups", icon: "🔗", slugs: ["arb-mainnet", "zksync-mainnet", "citrea-mainnet"] },
   { id: "application", title: "Application-focused networks", icon: "🎮", slugs: ["ronin-mainnet"] },
 ] as const;
+const GITHUB_PROFILE = "https://github.com/And24Esp";
+
+function GithubContact() {
+  return (
+    <aside className="info-contact">
+      <div>
+        <span className="eyebrow">OPEN RESEARCH</span>
+        <p>Have a network or metric to suggest? Get in touch on GitHub.</p>
+      </div>
+      <a href={GITHUB_PROFILE} target="_blank" rel="noreferrer">
+        @And24Esp <span aria-hidden="true">↗</span>
+      </a>
+    </aside>
+  );
+}
+
+function AboutNetworksPage() {
+  return (
+    <article className="info-page">
+      <header className="info-intro">
+        <span className="eyebrow">COHORT DESIGN / 09 NETWORKS</span>
+        <h1>About these networks</h1>
+        <p>
+          A small comparison set, chosen to make different EVM network designs easier to explore,
+          not to rank them. The cohort favors networks whose public block data can be observed through
+          standard, read-only RPC.
+        </p>
+      </header>
+
+      <section className="network-rationale" aria-label="Network category rationale">
+        <div className="rationale-index">01</div>
+        <div className="rationale-content">
+          <span className="eyebrow">BASE LAYER & COMPARATORS</span>
+          <h2>Layer 1</h2>
+          <p>
+            Ethereum anchors the cohort. Avalanche C-Chain, Polygon PoS, Arc, and Astar broaden
+            the comparison across independent EVM environments and working examples of different
+            network priorities. These labels are intentionally broad: Polygon and Astar have
+            architectural distinctions that a single category cannot capture.
+          </p>
+          <ul><li>Ethereum</li><li>Avalanche C-Chain</li><li>Polygon PoS</li><li>Arc</li><li>Astar</li></ul>
+        </div>
+      </section>
+
+      <section className="network-rationale" aria-label="Rollup rationale">
+        <div className="rationale-index">02</div>
+        <div className="rationale-content">
+          <span className="eyebrow">SCALING & SETTLEMENT</span>
+          <h2>Rollups</h2>
+          <p>
+            Arbitrum One, zkSync Era, and Citrea provide contrasting rollup examples. Citrea is
+            included for its Bitcoin-settlement focus and overlaps other rollup classifications.
+            Block-level RPC data cannot by itself describe settlement, proof generation, or full
+            rollup costs.
+          </p>
+          <ul><li>Arbitrum One</li><li>zkSync Era</li><li>Citrea</li></ul>
+        </div>
+      </section>
+
+      <section className="network-rationale" aria-label="Application-focused network rationale">
+        <div className="rationale-index">03</div>
+        <div className="rationale-content">
+          <span className="eyebrow">USE-CASE LENS</span>
+          <h2>Application-focused</h2>
+          <p>
+            Ronin represents a network shaped around a particular application ecosystem. This is a
+            use-case lens, not a separate consensus or scaling family, and it can overlap the other
+            categories.
+          </p>
+          <ul><li>Ronin</li></ul>
+        </div>
+      </section>
+
+      <p className="info-caveat">
+        These are working comparison roles, not a definitive taxonomy. Network support and architecture
+        can change; confirm current documentation before drawing conclusions. The configured cohort can
+        also be reduced or changed locally.
+      </p>
+      <GithubContact />
+    </article>
+  );
+}
+
+const METRIC_RATIONALE = [
+  {
+    number: "01",
+    name: "Block interval",
+    unit: "seconds",
+    description: "Mean and median timestamp differences between adjacent observed blocks. Gaps are excluded; cadence is not finality or user-perceived latency.",
+  },
+  {
+    number: "02",
+    name: "Transactions per block",
+    unit: "transactions",
+    description: "Counts transactions in each observed block and summarizes them over the selected window. Empty blocks are valid observations.",
+  },
+  {
+    number: "03",
+    name: "Approximate throughput",
+    unit: "transactions / second",
+    description: "Total transactions divided by elapsed block time, shown only when the observed range has no missing block numbers. Batching and rollup semantics vary.",
+  },
+  {
+    number: "04",
+    name: "Gas utilization",
+    unit: "percent",
+    description: "Total gas used divided by total gas limit across observed blocks. Gas units and block-limit policy differ, so within-network trends are often more useful than raw cross-chain comparisons.",
+  },
+  {
+    number: "05",
+    name: "Latest base fee",
+    unit: "gwei, when reported",
+    description: "The latest block baseFeePerGas value where the network provides it. It may be unavailable or have chain-specific semantics; it is not replaced with a gas-price estimate.",
+  },
+  {
+    number: "06",
+    name: "Freshness & coverage",
+    unit: "time / observed blocks",
+    description: "Collection age, latest block time, sample count, and gaps or errors make the limits of each reading visible. Missing or failed data is never presented as zero.",
+  },
+];
+
+function AboutMetricsPage() {
+  return (
+    <article className="info-page metrics-info-page">
+      <header className="info-intro">
+        <span className="eyebrow">MEASUREMENT NOTES / READ BEFORE COMPARING</span>
+        <h1>About these metrics</h1>
+        <p>
+          These are transparent, chain-level observations over a selected time window, not a composite
+          health score. Each value should be read with its unit, sample coverage, and network context.
+        </p>
+      </header>
+
+      <section className="metric-rationale-list" aria-label="Metric definitions and limitations">
+        {METRIC_RATIONALE.map((metric) => (
+          <div className="metric-rationale" key={metric.number}>
+            <span className="rationale-index">{metric.number}</span>
+            <div className="metric-rationale-heading">
+              <h2>{metric.name}</h2>
+              <span>{metric.unit}</span>
+            </div>
+            <p>{metric.description}</p>
+          </div>
+        ))}
+      </section>
+
+      <p className="info-caveat">
+        Compare trends over consistent windows, not raw block heights or isolated values. A low count is
+        not a health verdict; timestamp cadence does not establish finality. These signals describe only
+        what the collector observed through the configured RPC provider.
+      </p>
+      <GithubContact />
+    </article>
+  );
+}
 
 function formatNumber(value: number | null, maximumFractionDigits = 1): string {
   if (value === null || !Number.isFinite(value)) {
@@ -281,6 +437,7 @@ function DetailMetrics({ network, now, staleAfterSeconds, paused }: { network: N
 }
 
 export function App() {
+  const [activeView, setActiveView] = useState<"dashboard" | "networks" | "metrics">("dashboard");
   const [windowHours, setWindowHours] = useState<number>(6);
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [selectedSlug, setSelectedSlug] = useState<string>("eth-mainnet");
@@ -362,6 +519,7 @@ export function App() {
   const staleAfterSeconds = overview?.staleAfterSeconds ?? 180;
   const healthyCount = overview?.networks.filter((network) => statusLabel(network, now, staleAfterSeconds, false).tone === "success").length ?? 0;
   const blockCount = overview?.networks.reduce((sum, network) => sum + network.blockCount, 0) ?? 0;
+  const updatedAt = overview ? new Date(overview.generatedAt * 1_000) : null;
 
   return (
     <main className="app-shell">
@@ -370,8 +528,30 @@ export function App() {
           <span className="brand-mark"><span /></span>
           <span>CHAIN<span className="brand-accent">PULSE</span></span>
         </a>
+        <nav className="topbar-nav" aria-label="Main navigation">
+          {([
+            ["dashboard", "Dashboard"],
+            ["networks", "About these networks"],
+            ["metrics", "About these metrics"],
+          ] as const).map(([view, label]) => (
+            <button
+              key={view}
+              type="button"
+              className={activeView === view ? "active" : ""}
+              aria-current={activeView === view ? "page" : undefined}
+              onClick={() => setActiveView(view)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
         <div className="topbar-right">
-          <span className="read-only-badge"><span /> READ-ONLY MONITOR</span>
+          <div className="header-updated" aria-live="polite">
+            <span>UPDATED</span>
+            <time dateTime={updatedAt?.toISOString()}>
+              {updatedAt?.toLocaleTimeString() ?? "Waiting for data"}
+            </time>
+          </div>
           <button className="refresh-button" type="button" onClick={() => void toggleCollection()} disabled={changingPause} aria-pressed={paused} aria-label={paused ? "Resume network collection" : "Pause network collection"}>
             <span className="refresh-icon" aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
             {paused ? "Resume" : "Pause"}
@@ -379,13 +559,14 @@ export function App() {
         </div>
       </header>
 
+      {activeView === "dashboard" ? (
+        <>
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow"><span className="eyebrow-line" /> MULTICHAIN OBSERVATORY</p>
           <h1>Networks in motion.</h1>
           <p className="hero-description">
             Compare blockspace, activity, and fee signals across distinct EVM network designs.
-            No wallet tracking. No black-box health score.
           </p>
         </div>
         <div className="hero-meta">
@@ -394,6 +575,7 @@ export function App() {
             <strong>{healthyCount} <small>/ {overview?.networks.length ?? "—"}</small></strong>
             <span>networks live</span>
           </div>
+          <span className="read-only-badge hero-read-only-badge"><span /> READ-ONLY MONITOR</span>
         </div>
       </section>
 
@@ -419,9 +601,6 @@ export function App() {
               </button>
             ))}
           </div>
-          <span className="updated-label">
-            {overview ? `Updated ${new Date(overview.generatedAt * 1_000).toLocaleTimeString()}` : "Waiting for data"}
-          </span>
         </div>
       </section>
 
@@ -439,34 +618,26 @@ export function App() {
         </section>
       ) : overview?.networks.length ? (
         <>
-          {NETWORK_CATEGORIES.map((category) => {
-            const networks = category.slugs
-              .map((slug) => overview.networks.find((network) => network.slug === slug))
-              .filter((network): network is NetworkSummary => network !== undefined);
-            if (networks.length === 0) {
-              return null;
-            }
-            return (
-              <section className={`network-category category-${category.id}`} key={category.id} aria-label={category.title}>
-                <h2 className="network-category-heading"><span>{category.icon}</span>{category.title}<small>{networks.length}</small></h2>
-                <div className="network-grid">
-                  {networks.map((network) => (
-                    <NetworkCard
-                      key={network.slug}
-                      network={network}
-                      now={now}
-                      staleAfterSeconds={staleAfterSeconds}
-                      paused={paused}
-                      category={category.id}
-                      categoryIcon={category.icon}
-                      selected={selectedNetwork?.slug === network.slug}
-                      onSelect={() => setSelectedSlug(network.slug)}
-                    />
-                  ))}
-                </div>
-              </section>
-            );
-          })}
+          <section className="network-grid" aria-label="Configured networks">
+            {NETWORK_CATEGORIES.flatMap((category) =>
+              category.slugs.map((slug) => {
+                const network = overview.networks.find((candidate) => candidate.slug === slug);
+                return network ? (
+                  <NetworkCard
+                    key={network.slug}
+                    network={network}
+                    now={now}
+                    staleAfterSeconds={staleAfterSeconds}
+                    paused={paused}
+                    category={category.id}
+                    categoryIcon={category.icon}
+                    selected={selectedNetwork?.slug === network.slug}
+                    onSelect={() => setSelectedSlug(network.slug)}
+                  />
+                ) : null;
+              }),
+            )}
+          </section>
 
           {selectedNetwork && (
             <section className="analysis-grid">
@@ -485,6 +656,12 @@ export function App() {
           <h2>No networks configured</h2>
           <p>Check CHAIN_PULSE_NETWORKS and the corresponding Alchemy access in your local .env file.</p>
         </section>
+      )}
+        </>
+      ) : activeView === "networks" ? (
+        <AboutNetworksPage />
+      ) : (
+        <AboutMetricsPage />
       )}
 
       <footer className="footer">
