@@ -46,21 +46,24 @@ Those areas are important to the broader Web3 ecosystem, but are not directly me
 
 ## 3. Network cohort
 
-The cohort below is a provisional research set based on the planning discussion. Architecture labels are working hypotheses, may overlap, and should be confirmed against current project documentation. Start with a smaller set and verify Alchemy's support for each method before expanding.
+The cohort below balances established, high-activity networks with newer and application-focused ecosystems. The 6/3/3 comparison groups are analytical lenses rather than strict or mutually exclusive architecture labels. Confirm current network documentation and provider support before drawing conclusions.
 
-| Alchemy slug | Working role | Notes for analysis |
-| --- | --- | --- |
-| `eth-mainnet` | Ethereum L1 baseline | Reference for Ethereum settlement and L1 blockspace. |
-| `arb-mainnet` | Optimistic-rollup example | Compare execution activity with its L1 context; RPC metrics alone do not describe the complete rollup or settlement pipeline. |
-| `zksync-mainnet` | ZK-rollup example | A different proof/settlement approach; do not infer proof latency from block timestamps alone. |
-| `polygon-mainnet` | Independent PoS EVM-network example | Verify the exact current Polygon network and its token/consensus metadata. |
-| `avax-mainnet` | Avalanche C-Chain L1 comparison | Adds another independent L1 design alongside Ethereum. |
-| `arc-mainnet` | Stablecoin-focused L1 comparison | Distinct fee-asset and finance-oriented design; validate metric semantics and support. |
-| `ronin-mainnet` | Application-focused network example | The app focus is not itself a consensus or scaling category. |
-| `astar-mainnet` | Shared-security/parachain example to verify | Confirm current network architecture before using this label. |
-| `citrea-mainnet` | EVM rollup with a different settlement-layer focus | Also overlaps the ZK-rollup category; include to compare settlement architecture, not as a separate exclusive rollup family. |
+| Alchemy slug | Comparison group | Working role | Notes for analysis |
+| --- | --- | --- | --- |
+| `eth-mainnet` | Layer 1 | Established L1 baseline | Reference point for Ethereum settlement and blockspace. |
+| `bnb-mainnet` | Layer 1 | High-activity general-purpose L1 | Adds an established EVM network with a different validator and fee-market design. |
+| `polygon-mainnet` | Layer 1 | High-activity PoS EVM network | Treat Polygon PoS as its own architecture, not as Ethereum L1. |
+| `monad-mainnet` | Layer 1 | Newer high-throughput EVM L1 | Compare observed activity with design goals; stated capacity is not measured throughput. |
+| `arc-mainnet` | Layer 1 | Stablecoin-payments L1 | Payment-oriented design and USDC gas make fee semantics distinct. |
+| `tempo-mainnet` | Layer 1 | Payments-focused L1; Watchlist | Designed for payment activity; watchlist status is not a traffic ranking or forecast. |
+| `base-mainnet` | Layer 2 | High-activity Ethereum L2 | OP Stack L2; block RPC alone does not capture L1 data and settlement costs. |
+| `zksync-mainnet` | Layer 2 | ZK rollup | Do not infer proof latency or full rollup costs from block timestamps alone. |
+| `robinhood-mainnet` | Layer 2 | Finance-focused Arbitrum L2; Watchlist | An Arbitrum-based L2 focused on financial infrastructure and tokenized assets. |
+| `ronin-mainnet` | Applications | Gaming-focused EVM network | A use-case lens; it is not a separate consensus category. |
+| `abstract-mainnet` | Applications | Consumer-focused ZK rollup | Technically an L2; grouped under Applications by use-case focus. |
+| `mythos-mainnet` | Applications | Gaming-focused L1; Watchlist | Gaming-oriented activity should be interpreted in its ecosystem context. |
 
-`arc-testnet` and other testnets may be used for development, but must be labeled as test environments and excluded from production comparisons by default. Configuration should permit networks to be added or removed without changing metric calculation code.
+The six Layer 1s, three Layer 2s, and three application-focused networks form balanced comparison groups, not exclusive technical taxonomies. Abstract is a ZK-rollup L2 but is placed under Applications by use case. “Watchlist” marks Tempo, Robinhood Chain, and Mythos for closer observation; it does not imply low current traffic or guarantee future potential. Testnets may be used for development, but must be labeled as test environments and excluded from production comparisons by default. Configuration should permit networks to be added or removed without changing metric calculation code.
 
 ## 4. Proposed system context
 
@@ -181,7 +184,7 @@ UI views:
 
 - Implemented: read-only backend, curated network registry, bounded collector, local SQLite persistence, and React dashboard.
 - Implemented: block interval, transaction counts, approximate throughput, gas utilization, optional base fee, freshness, and per-network errors.
-- Validate the nine-network cohort's live response and coverage before using the dashboard for comparative conclusions.
+- Validate the twelve-network cohort's live response and coverage before using the dashboard for comparative conclusions.
 
 ### Phase 2 — Token activity (not implemented)
 
@@ -203,7 +206,7 @@ UI views:
 The first version currently provides:
 
 - A React + TypeScript dashboard and a same-origin Express API.
-- A server-side Alchemy JSON-RPC collector for the curated nine-network cohort.
+- A server-side Alchemy JSON-RPC collector for the curated twelve-network cohort.
 - SQLite-backed block observations and per-network collection status.
 - Rolling chain metrics, collection warnings, and 1-, 6-, and 24-hour windows.
 - Existing connectivity and one-time snapshot utility scripts.

@@ -548,7 +548,7 @@ h1 {
   --category-wash: rgba(132, 243, 208, 0.09);
 }
 
-.category-rollup {
+.category-layer2 {
   --category-accent: #8eb6ff;
   --category-wash: rgba(121, 168, 255, 0.09);
 }
@@ -695,6 +695,20 @@ h1 {
   margin: 10px 0 12px;
   color: #8190a0;
   font-size: 10px;
+}
+
+.watchlist-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 5px;
+  border: 1px solid rgba(240, 173, 131, 0.3);
+  border-radius: 4px;
+  color: #f0ad83;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 8px;
+  line-height: 1.2;
+  vertical-align: middle;
 }
 
 .network-card-metrics {

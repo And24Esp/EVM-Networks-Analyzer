@@ -3,15 +3,18 @@ import { resolve } from "node:path";
 import type { NetworkDefinition } from "../shared/types.js";
 
 export const NETWORK_REGISTRY: NetworkDefinition[] = [
-  { slug: "eth-mainnet", name: "Ethereum", chainId: "1", role: "Ethereum L1 baseline", environment: "mainnet" },
-  { slug: "arb-mainnet", name: "Arbitrum One", chainId: "42161", role: "Optimistic rollup", environment: "mainnet" },
-  { slug: "zksync-mainnet", name: "zkSync Era", chainId: "324", role: "ZK rollup", environment: "mainnet" },
-  { slug: "polygon-mainnet", name: "Polygon PoS", chainId: "137", role: "Independent PoS EVM network", environment: "mainnet" },
-  { slug: "avax-mainnet", name: "Avalanche C-Chain", chainId: "43114", role: "Independent L1 comparison", environment: "mainnet" },
-  { slug: "arc-mainnet", name: "Arc", chainId: "5042", role: "Stablecoin-focused L1", environment: "mainnet" },
-  { slug: "ronin-mainnet", name: "Ronin", chainId: "2020", role: "Application-focused network", environment: "mainnet" },
-  { slug: "astar-mainnet", name: "Astar", chainId: "592", role: "Shared-security example", environment: "mainnet" },
-  { slug: "citrea-mainnet", name: "Citrea", chainId: "4114", role: "Bitcoin-settlement rollup example", environment: "mainnet" },
+  { slug: "eth-mainnet", name: "Ethereum", chainId: "1", role: "Established L1 baseline", environment: "mainnet" },
+  { slug: "bnb-mainnet", name: "BNB Smart Chain", chainId: "56", role: "High-activity general-purpose L1", environment: "mainnet" },
+  { slug: "polygon-mainnet", name: "Polygon", chainId: "137", role: "High-activity PoS EVM network", environment: "mainnet" },
+  { slug: "monad-mainnet", name: "Monad", chainId: "143", role: "Newer high-throughput EVM L1", environment: "mainnet" },
+  { slug: "base-mainnet", name: "Base", chainId: "8453", role: "High-activity Ethereum L2", environment: "mainnet" },
+  { slug: "zksync-mainnet", name: "ZKsync", chainId: "324", role: "ZK rollup", environment: "mainnet" },
+  { slug: "robinhood-mainnet", name: "Robinhood Chain", chainId: "4663", role: "Finance-focused Arbitrum L2", environment: "mainnet" },
+  { slug: "abstract-mainnet", name: "Abstract", chainId: "2741", role: "Consumer-focused ZK rollup", environment: "mainnet" },
+  { slug: "arc-mainnet", name: "Arc", chainId: "5042", role: "Stablecoin-payments L1", environment: "mainnet" },
+  { slug: "tempo-mainnet", name: "Tempo", chainId: "4217", role: "Payments-focused L1", environment: "mainnet" },
+  { slug: "ronin-mainnet", name: "Ronin", chainId: "2020", role: "Gaming-focused EVM network", environment: "mainnet" },
+  { slug: "mythos-mainnet", name: "Mythos", chainId: "42018", role: "Gaming-focused L1", environment: "mainnet" },
 ];
 
 function parseInteger(name: string, value: string | undefined, defaultValue: number, minimum: number, maximum: number): number {

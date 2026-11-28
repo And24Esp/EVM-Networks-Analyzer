@@ -5,9 +5,9 @@ import type { NetworkSummary, OverviewResponse } from "../shared/types";
 const WINDOWS = [1, 6, 24] as const;
 const REFRESH_INTERVAL_MS = 30_000;
 const NETWORK_CATEGORIES = [
-  { id: "layer1", title: "Layer 1", icon: "🏛️", slugs: ["eth-mainnet", "polygon-mainnet", "avax-mainnet", "arc-mainnet", "astar-mainnet"] },
-  { id: "rollup", title: "Rollups", icon: "🔗", slugs: ["arb-mainnet", "zksync-mainnet", "citrea-mainnet"] },
-  { id: "application", title: "Application-focused networks", icon: "🎮", slugs: ["ronin-mainnet"] },
+  { id: "layer1", title: "Layer 1", icon: "🏛️", slugs: ["eth-mainnet", "bnb-mainnet", "polygon-mainnet", "monad-mainnet", "arc-mainnet", "tempo-mainnet"], watchlistSlug: "tempo-mainnet" },
+  { id: "layer2", title: "Layer 2", icon: "🔗", slugs: ["base-mainnet", "zksync-mainnet", "robinhood-mainnet"], watchlistSlug: "robinhood-mainnet" },
+  { id: "application", title: "Applications", icon: "🎮", slugs: ["ronin-mainnet", "abstract-mainnet", "mythos-mainnet"], watchlistSlug: "mythos-mainnet" },
 ] as const;
 const GITHUB_PROFILE = "https://github.com/And24Esp";
 
@@ -29,63 +29,60 @@ function AboutNetworksPage() {
   return (
     <article className="info-page">
       <header className="info-intro">
-        <span className="eyebrow">COHORT DESIGN / 09 NETWORKS</span>
+        <span className="eyebrow">COHORT DESIGN / 12 NETWORKS</span>
         <h1>About these networks</h1>
         <p>
-          A small comparison set, chosen to make different EVM network designs easier to explore,
-          not to rank them. The cohort favors networks whose public block data can be observed through
-          standard, read-only RPC.
+          A balanced comparison set spanning six Layer 1s, three Layer 2s, and three application-oriented
+          networks. It is meant to surface different usage patterns, not rank chains; each network is
+          observed through standard, read-only RPC.
         </p>
       </header>
 
       <section className="network-rationale" aria-label="Network category rationale">
         <div className="rationale-index">01</div>
         <div className="rationale-content">
-          <span className="eyebrow">BASE LAYER & COMPARATORS</span>
+          <span className="eyebrow">BASE-LAYER COMPARISONS</span>
           <h2>Layer 1</h2>
           <p>
-            Ethereum anchors the cohort. Avalanche C-Chain, Polygon PoS, Arc, and Astar broaden
-            the comparison across independent EVM environments and working examples of different
-            network priorities. These labels are intentionally broad: Polygon and Astar have
-            architectural distinctions that a single category cannot capture.
+            Ethereum, BNB Smart Chain, and Polygon provide established reference points; Monad adds a
+            newer high-throughput design. Arc and Tempo broaden the group with payment-oriented L1s.
           </p>
-          <ul><li>Ethereum</li><li>Avalanche C-Chain</li><li>Polygon PoS</li><li>Arc</li><li>Astar</li></ul>
+          <ul><li>Ethereum</li><li>BNB Smart Chain</li><li>Polygon</li><li>Monad</li><li>Arc</li><li>Tempo</li></ul>
         </div>
       </section>
 
-      <section className="network-rationale" aria-label="Rollup rationale">
+      <section className="network-rationale" aria-label="Layer 2 rationale">
         <div className="rationale-index">02</div>
         <div className="rationale-content">
-          <span className="eyebrow">SCALING & SETTLEMENT</span>
-          <h2>Rollups</h2>
+          <span className="eyebrow">ROLLUP DESIGNS</span>
+          <h2>Layer 2</h2>
           <p>
-            Arbitrum One, zkSync Era, and Citrea provide contrasting rollup examples. Citrea is
-            included for its Bitcoin-settlement focus and overlaps other rollup classifications.
-            Block-level RPC data cannot by itself describe settlement, proof generation, or full
-            rollup costs.
+            Base uses the OP Stack, ZKsync is a ZK rollup, and Robinhood Chain is Arbitrum-based.
+            Block-level activity alone cannot describe settlement costs or the complete L2 pipeline.
           </p>
-          <ul><li>Arbitrum One</li><li>zkSync Era</li><li>Citrea</li></ul>
+          <ul><li>Base</li><li>ZKsync</li><li>Robinhood Chain</li></ul>
         </div>
       </section>
 
-      <section className="network-rationale" aria-label="Application-focused network rationale">
+      <section className="network-rationale" aria-label="Application rationale">
         <div className="rationale-index">03</div>
         <div className="rationale-content">
           <span className="eyebrow">USE-CASE LENS</span>
-          <h2>Application-focused</h2>
+          <h2>Applications</h2>
           <p>
-            Ronin represents a network shaped around a particular application ecosystem. This is a
-            use-case lens, not a separate consensus or scaling family, and it can overlap the other
-            categories.
+            Ronin and Mythos represent gaming ecosystems, while Abstract is consumer-focused. Abstract
+            is technically a ZK-rollup L2; it is grouped here by application focus, not by layer.
           </p>
-          <ul><li>Ronin</li></ul>
+          <ul><li>Ronin</li><li>Abstract</li><li>Mythos</li></ul>
         </div>
       </section>
 
       <p className="info-caveat">
-        These are working comparison roles, not a definitive taxonomy. Network support and architecture
-        can change; confirm current documentation before drawing conclusions. The configured cohort can
-        also be reduced or changed locally.
+        These 6/3/3 groups are comparison lenses, not a strict taxonomy; Abstract is technically a
+        ZK-rollup L2, grouped under Applications for its use-case focus. “Watchlist” marks Tempo,
+        Robinhood Chain, and Mythos for closer observation. It does not assert low current traffic or
+        guarantee future potential; activity and maturity can change. Confirm current network
+        documentation before drawing conclusions.
       </p>
       <GithubContact />
     </article>
@@ -231,6 +228,7 @@ function NetworkCard({
   paused,
   category,
   categoryIcon,
+  watchlist,
   selected,
   onSelect,
 }: {
@@ -240,6 +238,7 @@ function NetworkCard({
   paused: boolean;
   category: string;
   categoryIcon: string;
+  watchlist: boolean;
   selected: boolean;
   onSelect: () => void;
 }) {
@@ -262,7 +261,10 @@ function NetworkCard({
           {status.label}
         </span>
       </div>
-      <p className="network-role">{categoryIcon} {network.role}</p>
+      <p className="network-role">
+        {categoryIcon} {network.role}
+        {watchlist && <span className="watchlist-badge">WATCHLIST</span>}
+      </p>
       <div className="network-card-metrics">
         <div>
           <span>Approx. TPS</span>
@@ -631,6 +633,7 @@ export function App() {
                     paused={paused}
                     category={category.id}
                     categoryIcon={category.icon}
+                    watchlist={category.watchlistSlug === network.slug}
                     selected={selectedNetwork?.slug === network.slug}
                     onSelect={() => setSelectedSlug(network.slug)}
                   />
