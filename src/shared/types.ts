@@ -63,5 +63,6 @@ export interface OverviewResponse {
   generatedAt: number;
   windowHours: number;
   staleAfterSeconds: number;
+  collectionPaused: boolean;
   networks: NetworkSummary[];
 }

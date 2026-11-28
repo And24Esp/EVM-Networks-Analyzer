@@ -22,9 +22,11 @@ export function createApi(
   database: MetricsDatabase,
   clientDirectory: string,
   pollIntervalMs: number,
+  collection: { isPaused: () => boolean; setPaused: (paused: boolean) => void },
 ) {
   const app = express();
   app.disable("x-powered-by");
+  app.use(express.json());
 
   app.get("/api/health", (_request: Request, response: Response) => {
     response.json({ status: "ok", networksConfigured: networks.length });
@@ -51,12 +53,23 @@ export function createApi(
         generatedAt: now,
         windowHours,
         staleAfterSeconds: Math.ceil(pollIntervalMs * 3 / 1_000),
+        collectionPaused: collection.isPaused(),
         networks: networksSummary,
       };
       response.json(payload);
     } catch (error) {
       next(error);
     }
+  });
+
+  app.post("/api/collection", (request: Request, response: Response) => {
+    const paused = request.body?.paused;
+    if (typeof paused !== "boolean") {
+      response.status(400).json({ error: "paused must be a boolean." });
+      return;
+    }
+    collection.setPaused(paused);
+    response.json({ paused: collection.isPaused() });
   });
 
   app.use(express.static(clientDirectory, { index: false, maxAge: "1h" }));

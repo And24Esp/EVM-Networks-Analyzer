@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const apiPort = Number(env.API_PORT ?? 3001);
+  const apiPort = Number(process.env.API_PORT ?? env.API_PORT ?? 3001);
 
   return {
     plugins: [react()],

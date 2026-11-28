@@ -1,9 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchOverview } from "./api";
 import type { NetworkSummary, OverviewResponse } from "../shared/types";
 
 const WINDOWS = [1, 6, 24] as const;
 const REFRESH_INTERVAL_MS = 30_000;
+const NETWORK_CATEGORIES = [
+  { id: "layer1", title: "Layer 1", icon: "🏛️", slugs: ["eth-mainnet", "polygon-mainnet", "avax-mainnet", "arc-mainnet", "astar-mainnet"] },
+  { id: "rollup", title: "Rollups", icon: "🔗", slugs: ["arb-mainnet", "zksync-mainnet", "citrea-mainnet"] },
+  { id: "application", title: "Application-focused networks", icon: "🎮", slugs: ["ronin-mainnet"] },
+] as const;
 
 function formatNumber(value: number | null, maximumFractionDigits = 1): string {
   if (value === null || !Number.isFinite(value)) {
@@ -47,7 +52,10 @@ function fullDate(timestamp: number | null): string {
   return timestamp === null ? "No observation yet" : new Date(timestamp * 1_000).toLocaleString();
 }
 
-function statusLabel(network: NetworkSummary, now: number, staleAfterSeconds: number): { label: string; tone: string } {
+function statusLabel(network: NetworkSummary, now: number, staleAfterSeconds: number, paused: boolean): { label: string; tone: string } {
+  if (paused) {
+    return { label: "Paused", tone: "paused" };
+  }
   if (network.status === "error") {
     return { label: "Collection error", tone: "error" };
   }
@@ -64,19 +72,25 @@ function NetworkCard({
   network,
   now,
   staleAfterSeconds,
+  paused,
+  category,
+  categoryIcon,
   selected,
   onSelect,
 }: {
   network: NetworkSummary;
   now: number;
   staleAfterSeconds: number;
+  paused: boolean;
+  category: string;
+  categoryIcon: string;
   selected: boolean;
   onSelect: () => void;
 }) {
-  const status = statusLabel(network, now, staleAfterSeconds);
+  const status = statusLabel(network, now, staleAfterSeconds, paused);
   return (
     <button
-      className={`network-card ${selected ? "selected" : ""}`}
+      className={`network-card category-${category} ${selected ? "selected" : ""}`}
       onClick={onSelect}
       type="button"
       aria-pressed={selected}
@@ -92,7 +106,7 @@ function NetworkCard({
           {status.label}
         </span>
       </div>
-      <p className="network-role">{network.role}</p>
+      <p className="network-role">{categoryIcon} {network.role}</p>
       <div className="network-card-metrics">
         <div>
           <span>Approx. TPS</span>
@@ -219,8 +233,8 @@ function ActivityChart({ network, windowHours }: { network: NetworkSummary; wind
   );
 }
 
-function DetailMetrics({ network, now, staleAfterSeconds }: { network: NetworkSummary; now: number; staleAfterSeconds: number }) {
-  const status = statusLabel(network, now, staleAfterSeconds);
+function DetailMetrics({ network, now, staleAfterSeconds, paused }: { network: NetworkSummary; now: number; staleAfterSeconds: number; paused: boolean }) {
+  const status = statusLabel(network, now, staleAfterSeconds, paused);
   return (
     <section className="panel detail-panel">
       <div className="panel-heading">
@@ -272,14 +286,19 @@ export function App() {
   const [selectedSlug, setSelectedSlug] = useState<string>("eth-mainnet");
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1_000));
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [changingPause, setChangingPause] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const pauseControlVersion = useRef(0);
 
   const refresh = useCallback(async (signal?: AbortSignal) => {
-    setRefreshing(true);
+    const requestVersion = pauseControlVersion.current;
     try {
       const payload = await fetchOverview(windowHours, signal);
       setOverview(payload);
+      if (requestVersion === pauseControlVersion.current) {
+        setPaused(payload.collectionPaused);
+      }
       setSelectedSlug((current) => payload.networks.some((network) => network.slug === current)
         ? current
         : payload.networks[0]?.slug ?? "");
@@ -292,29 +311,56 @@ export function App() {
       setError(caught instanceof Error ? caught.message : "Unable to load the dashboard.");
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, [windowHours]);
 
   useEffect(() => {
+    if (paused) {
+      return;
+    }
     const controller = new AbortController();
     void refresh(controller.signal);
     return () => controller.abort();
-  }, [refresh]);
+  }, [refresh, paused]);
 
   useEffect(() => {
+    if (paused) {
+      return;
+    }
     const timer = window.setInterval(() => {
       void refresh();
     }, REFRESH_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [refresh]);
+  }, [refresh, paused]);
+
+  const toggleCollection = async () => {
+    setChangingPause(true);
+    try {
+      const response = await fetch("/api/collection", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paused: !paused }),
+      });
+      const result = await response.json() as { paused?: boolean; error?: string };
+      if (!response.ok || typeof result.paused !== "boolean") {
+        throw new Error(result.error ?? `Collection control failed with HTTP ${response.status}.`);
+      }
+      pauseControlVersion.current += 1;
+      setPaused(result.paused);
+      setError(null);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to change collection state.");
+    } finally {
+      setChangingPause(false);
+    }
+  };
 
   const selectedNetwork = useMemo(
     () => overview?.networks.find((network) => network.slug === selectedSlug) ?? overview?.networks[0] ?? null,
     [overview, selectedSlug],
   );
   const staleAfterSeconds = overview?.staleAfterSeconds ?? 180;
-  const healthyCount = overview?.networks.filter((network) => statusLabel(network, now, staleAfterSeconds).tone === "success").length ?? 0;
+  const healthyCount = overview?.networks.filter((network) => statusLabel(network, now, staleAfterSeconds, false).tone === "success").length ?? 0;
   const blockCount = overview?.networks.reduce((sum, network) => sum + network.blockCount, 0) ?? 0;
 
   return (
@@ -326,9 +372,9 @@ export function App() {
         </a>
         <div className="topbar-right">
           <span className="read-only-badge"><span /> READ-ONLY MONITOR</span>
-          <button className="refresh-button" type="button" onClick={() => void refresh()} disabled={refreshing}>
-            <span className={refreshing ? "refresh-icon spinning" : "refresh-icon"}>↻</span>
-            Reload view
+          <button className="refresh-button" type="button" onClick={() => void toggleCollection()} disabled={changingPause} aria-pressed={paused} aria-label={paused ? "Resume network collection" : "Pause network collection"}>
+            <span className="refresh-icon" aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
+            {paused ? "Resume" : "Pause"}
           </button>
         </div>
       </header>
@@ -366,6 +412,7 @@ export function App() {
                 type="button"
                 className={windowHours === hours ? "active" : ""}
                 aria-pressed={windowHours === hours}
+                disabled={paused}
                 onClick={() => setWindowHours(hours)}
               >
                 {hours}h
@@ -392,23 +439,39 @@ export function App() {
         </section>
       ) : overview?.networks.length ? (
         <>
-          <section className="network-grid" aria-label="Configured networks">
-            {overview.networks.map((network) => (
-              <NetworkCard
-                key={network.slug}
-                network={network}
-                now={now}
-                staleAfterSeconds={staleAfterSeconds}
-                selected={selectedNetwork?.slug === network.slug}
-                onSelect={() => setSelectedSlug(network.slug)}
-              />
-            ))}
-          </section>
+          {NETWORK_CATEGORIES.map((category) => {
+            const networks = category.slugs
+              .map((slug) => overview.networks.find((network) => network.slug === slug))
+              .filter((network): network is NetworkSummary => network !== undefined);
+            if (networks.length === 0) {
+              return null;
+            }
+            return (
+              <section className={`network-category category-${category.id}`} key={category.id} aria-label={category.title}>
+                <h2 className="network-category-heading"><span>{category.icon}</span>{category.title}<small>{networks.length}</small></h2>
+                <div className="network-grid">
+                  {networks.map((network) => (
+                    <NetworkCard
+                      key={network.slug}
+                      network={network}
+                      now={now}
+                      staleAfterSeconds={staleAfterSeconds}
+                      paused={paused}
+                      category={category.id}
+                      categoryIcon={category.icon}
+                      selected={selectedNetwork?.slug === network.slug}
+                      onSelect={() => setSelectedSlug(network.slug)}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
 
           {selectedNetwork && (
             <section className="analysis-grid">
               <ActivityChart network={selectedNetwork} windowHours={windowHours} />
-              <DetailMetrics network={selectedNetwork} now={now} staleAfterSeconds={staleAfterSeconds} />
+              <DetailMetrics network={selectedNetwork} now={now} staleAfterSeconds={staleAfterSeconds} paused={paused} />
             </section>
           )}
         </>

@@ -36,6 +36,7 @@ function parseRpcBlock(networkSlug: string, block: RpcBlock, observedAt: number)
 
 export class Collector {
   private busy = false;
+  private paused = false;
 
   constructor(
     private readonly networks: NetworkDefinition[],
@@ -45,15 +46,23 @@ export class Collector {
     private readonly maxBlocksPerPoll: number,
   ) {}
 
+  isPaused(): boolean {
+    return this.paused;
+  }
+
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+  }
+
   async pollAll(): Promise<void> {
-    if (this.busy) {
+    if (this.paused || this.busy) {
       return;
     }
     this.busy = true;
     try {
       let nextIndex = 0;
       const workers = Array.from({ length: Math.min(3, this.networks.length) }, async () => {
-        while (nextIndex < this.networks.length) {
+        while (!this.paused && nextIndex < this.networks.length) {
           const network = this.networks[nextIndex++];
           await this.collectNetwork(network);
         }
@@ -66,6 +75,9 @@ export class Collector {
   }
 
   private async collectNetwork(network: NetworkDefinition): Promise<void> {
+    if (this.paused) {
+      return;
+    }
     const rpc = new AlchemyRpc(network.slug, this.apiKey);
     const attemptAt = Math.floor(Date.now() / 1000);
     const previousStatus = this.database.getNetworkStatus(network.slug);
@@ -82,12 +94,18 @@ export class Collector {
 
     try {
       const chainIdHex = await rpc.call<string>("eth_chainId");
+      if (this.paused) {
+        return;
+      }
       const observedChainId = BigInt(chainIdHex).toString(10);
       if (observedChainId !== network.chainId) {
         throw new Error(`Chain ID mismatch: expected ${network.chainId}, received ${observedChainId}.`);
       }
 
       const head = await rpc.call<RpcBlock | null>("eth_getBlockByNumber", ["latest", false]);
+      if (this.paused) {
+        return;
+      }
       if (!head) {
         throw new Error("RPC returned no latest block.");
       }
@@ -112,6 +130,9 @@ export class Collector {
           "eth_getBlockByNumber",
           [`0x${blockNumber.toString(16)}`, false],
         );
+        if (this.paused) {
+          return;
+        }
         if (!block) {
           throw new Error(`RPC returned no block for height ${blockNumber}.`);
         }

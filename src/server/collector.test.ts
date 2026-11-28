@@ -59,3 +59,25 @@ test("collects a bounded block range and rejects an endpoint with the wrong chai
     database.close();
   }
 });
+
+test("does not make RPC calls while collection is paused", async () => {
+  const originalFetch = globalThis.fetch;
+  const database = new MetricsDatabase(":memory:");
+  let requestCount = 0;
+  globalThis.fetch = async () => {
+    requestCount += 1;
+    return rpcResponse("0x1");
+  };
+
+  try {
+    const collector = new Collector([NETWORK_REGISTRY[0]], "test-key", database, 2, 5);
+    collector.setPaused(true);
+    await collector.pollAll();
+
+    assert.equal(collector.isPaused(), true);
+    assert.equal(requestCount, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    database.close();
+  }
+});

@@ -15,7 +15,17 @@ const collector = new Collector(
   config.maxBlocksPerPoll,
 );
 const clientDirectory = resolve(fileURLToPath(new URL("../../dist/client/", import.meta.url)));
-const app = createApi(config.networks, database, clientDirectory, config.pollIntervalMs);
+const app = createApi(config.networks, database, clientDirectory, config.pollIntervalMs, {
+  isPaused: () => collector.isPaused(),
+  setPaused: (paused) => {
+    collector.setPaused(paused);
+    if (!paused) {
+      void collector.pollAll().catch((error: unknown) => {
+        console.error(`Resumed collection failed: ${error instanceof Error ? error.message : "Unknown error."}`);
+      });
+    }
+  },
+});
 const server = app.listen(config.port, "127.0.0.1", () => {
   console.log(`Chain Pulse API ready at http://127.0.0.1:${config.port}`);
   console.log(`Monitoring ${config.networks.length} configured networks.`);
